@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Contacts</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Gestion de Contacts</h1>
+        
+        <div class="form-container">
+            <h2>Ajouter un contact</h2>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="name">Nom :</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email :</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <button type="submit">Ajouter</button>
+            </form>
+        </div>
+
+        <div class="contacts-container">
+            <h2>Liste des contacts</h2>
+            <div id="contactsList">
+                <!-- Les contacts seront ajoutés ici dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

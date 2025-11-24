@@ -1,0 +1,156 @@
+# ============================================
+# TP Docker - Gestion de Contacts
+# Commandes Docker utilisées (Approche manuelle)
+# ============================================
+
+# ============================================
+# PARTIE 3 : Construction des images Docker
+# ============================================
+
+# 3.1 Build de l'image Frontend
+docker build -t contacts-frontend:latest ./frontend
+
+# 3.2 Build de l'image Base de données
+docker build -t contacts-db:latest ./database
+
+# 3.3 Vérification des images
+docker images | grep contacts
+
+# ============================================
+# PARTIE 4 : Création du réseau Docker
+# ============================================
+
+# Créer un réseau bridge nommé "contacts-network"
+docker network create contacts-network
+
+# Vérifier la création du réseau
+docker network ls
+
+# Inspecter le réseau créé
+docker network inspect contacts-network
+
+# ============================================
+# PARTIE 5 : Lancement des conteneurs
+# ============================================
+
+# 5.1 Démarrage du conteneur Base de données
+docker run -d \
+  --name contacts-db \
+  --network contacts-network \
+  -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=password \
+  -e MYSQL_DATABASE=contacts_db \
+  -e MYSQL_USER=user \
+  -e MYSQL_PASSWORD=password \
+  -v db_data:/var/lib/mysql \
+  contacts-db:latest
+
+# Attendre que la base de données soit prête (optionnel)
+# docker exec contacts-db mysqladmin ping -h localhost -u root -ppassword
+
+# 5.2 Démarrage du conteneur Frontend
+docker run -d \
+  --name contacts-frontend \
+  --network contacts-network \
+  -p 3000:3000 \
+  -e PORT=3000 \
+  -e DB_HOST=contacts-db \
+  -e DB_USER=user \
+  -e DB_PASSWORD=password \
+  -e DB_NAME=contacts_db \
+  -e DB_PORT=3306 \
+  contacts-frontend:latest
+
+# ============================================
+# PARTIE 6 : Vérification et tests
+# ============================================
+
+# 6.1 Vérifier que les conteneurs fonctionnent
+docker ps
+
+# Vérifier les logs du conteneur base de données
+docker logs contacts-db
+
+# Vérifier les logs du conteneur frontend
+docker logs contacts-frontend
+
+# Suivre les logs en temps réel
+docker logs -f contacts-frontend
+
+# 6.3 Vérifier la communication inter-conteneurs
+docker exec -it contacts-frontend ping -c 4 contacts-db
+
+# Tester la connexion à la base de données depuis le frontend
+docker exec -it contacts-frontend sh
+# Puis dans le shell: ping contacts-db
+
+# ============================================
+# Commandes de gestion des conteneurs
+# ============================================
+
+# Arrêter les conteneurs
+docker stop contacts-frontend contacts-db
+
+# Redémarrer les conteneurs
+docker start contacts-db
+docker start contacts-frontend
+
+# Supprimer les conteneurs (après arrêt)
+docker rm contacts-frontend contacts-db
+
+# Supprimer les images
+docker rmi contacts-frontend:latest contacts-db:latest
+
+# Supprimer le réseau
+docker network rm contacts-network
+
+# Supprimer le volume de données
+docker volume rm db_data
+
+# Nettoyer tous les conteneurs, réseaux et volumes non utilisés
+docker system prune -a --volumes
+
+# ============================================
+# Commandes utiles pour le débogage
+# ============================================
+
+# Accéder au shell du conteneur frontend
+docker exec -it contacts-frontend sh
+
+# Accéder au shell du conteneur base de données
+docker exec -it contacts-db bash
+
+# Se connecter à MySQL depuis le conteneur
+docker exec -it contacts-db mysql -u user -ppassword contacts_db
+
+# Vérifier les variables d'environnement d'un conteneur
+docker inspect contacts-frontend | grep -A 20 Env
+
+# Vérifier la configuration réseau d'un conteneur
+docker inspect contacts-frontend | grep -A 10 NetworkSettings
+
+# ============================================
+# PARTIE 8 : Docker Compose (Alternative)
+# ============================================
+
+# Démarrer tous les services avec Docker Compose
+docker-compose up -d
+
+# Voir les logs de tous les services
+docker-compose logs -f
+
+# Arrêter tous les services
+docker-compose down
+
+# Arrêter et supprimer les volumes
+docker-compose down -v
+
+# Reconstruire les images
+docker-compose build
+
+# Reconstruire et redémarrer
+docker-compose up -d --build
+
+# Voir le statut des services
+docker-compose ps
+
